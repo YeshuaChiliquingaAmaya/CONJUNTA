@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # --- Microservicio Central ---
+  central-service:
+    build: ./central-service
+    image: gzeppeli/central-service:1.0.0
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=postgres
+      - DB_NAME=postgres
+      - DB_USER=postgres
+      - DB_PASSWORD=mysecretpassword
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      - postgres
+      - rabbitmq
+
+  # --- Microservicio de Inventario ---
+  inventory-service:
+    build: ./inventory-service
+    image: gzeppeli/inventory-service:1.0.0
+    environment:
+      - DB_HOST_INVENTORY=mysql
+      - DB_NAME_INVENTORY=inventory_db
+      - DB_USER_INVENTORY=root
+      - DB_PASSWORD_INVENTORY=mysecretpassword
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      - mysql
+      - rabbitmq
+
+  # --- Microservicio de Facturación ---
+  billing-service:
+    build: ./billing-service
+    image: gzeppeli/billing-service:1.0.0
+    environment:
+      - DB_HOST_BILLING=mariadb
+      - DB_NAME_BILLING=billing_db
+      - DB_USER_BILLING=root
+      - DB_PASSWORD_BILLING=mysecretpassword
+      - RABBITMQ_HOST=rabbitmq
+      - CENTRAL_SERVICE_URL=http://central-service:8080
+    depends_on:
+      - mariadb
+      - rabbitmq
+      - central-service
+
+  # --- Infraestructura ---
+# En tu archivo docker-compose.yml
+  postgres:
+    image: postgres:14
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=mysecretpassword
+    volumes:
+      - ./init-db/init-postgres.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=mysecretpassword
+      - MYSQL_DATABASE=inventory_db
+    volumes:
+      - ./init-db/init-mysql.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+
+  mariadb:
+    image: mariadb:10.11
+    environment:
+      - MARIADB_ROOT_PASSWORD=mysecretpassword
+      - MARIADB_DATABASE=billing_db
+    volumes:
+      - ./init-db/init-mariadb.sql:/docker-entrypoint-initdb.d/init.sql
+      - mariadb_data:/var/lib/mariadb/data
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    ports:
+      - "5672:5672" # Puerto para los servicios
+      - "15672:15672" # Puerto para la interfaz web de administración
+
+# --- Volúmenes para persistencia de datos ---
+volumes:
+  postgres_data:
+  mysql_data:
+  mariadb_data:

@@ -1,0 +1,34 @@
+# /kube-manifests/pvcs.yaml
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce # Significa que el volumen puede ser montado por un solo nodo.
+  resources:
+    requests:
+      storage: 1Gi # Solicitamos 1 Gigabyte de espacio para PostgreSQL.
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi # Solicitamos 1 Gigabyte de espacio para MySQL.
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mariadb-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi # Solicitamos 1 Gigabyte de espacio para MariaDB.

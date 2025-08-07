@@ -1,0 +1,23 @@
+# /kube-manifests/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  # --- Hosts de Servicios ---
+  # En Kubernetes, los servicios se comunican usando los nombres de sus 'Services'
+  RABBITMQ_HOST: "rabbitmq-service"
+  POSTGRES_HOST: "postgres-service"
+  MYSQL_HOST: "mysql-service"
+  MARIADB_HOST: "mariadb-service"
+  CENTRAL_SERVICE_URL: "http://central-service:8080"
+
+  # --- Configuración de Bases de Datos ---
+  POSTGRES_DB: "postgres"
+  POSTGRES_USER: "postgres"
+
+  MYSQL_DATABASE: "inventory_db"
+  MYSQL_USER: "root"
+
+  MARIADB_DATABASE: "billing_db"
+  MARIADB_USER: "root"

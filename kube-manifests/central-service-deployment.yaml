@@ -1,0 +1,71 @@
+# /kube-manifests/central-service-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: central-service-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: central-service
+  template:
+    metadata:
+      labels:
+        app: central-service
+    spec:
+      containers:
+      - name: central-service
+        image: gzeppeli/central-service:1.0.1 # La nueva imagen con el health check
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: POSTGRES_HOST
+        - name: DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: POSTGRES_DB
+        - name: DB_USER
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: POSTGRES_USER
+        - name: RABBITMQ_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: RABBITMQ_HOST
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-passwords
+              key: postgres-password
+        readinessProbe:
+          httpGet:
+            path: /health # Usamos el endpoint que creamos
+            port: 8080
+          initialDelaySeconds: 15 # Espera 15s antes de la primera prueba
+          periodSeconds: 10   # Repite la prueba cada 10s
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30 # Espera más para la prueba de vida
+          periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: central-service
+spec:
+  selector:
+    app: central-service
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080
+  type: LoadBalancer # Expone el servicio fuera del clúster

@@ -1,0 +1,59 @@
+# /kube-manifests/billing-service-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-service-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: billing-service
+  template:
+    metadata:
+      labels:
+        app: billing-service
+    spec:
+      containers:
+      - name: billing-service
+        image: gzeppeli/billing-service:1.0.0
+        env:
+        - name: DB_HOST_BILLING
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: MARIADB_HOST
+        - name: DB_NAME_BILLING
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: MARIADB_DATABASE
+        - name: DB_USER_BILLING
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: MARIADB_USER
+        - name: RABBITMQ_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: RABBITMQ_HOST
+        - name: CENTRAL_SERVICE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: CENTRAL_SERVICE_URL
+        - name: DB_PASSWORD_BILLING
+          valueFrom:
+            secretKeyRef:
+              name: db-passwords
+              key: mariadb-password
+        livenessProbe:
+          exec:
+            command:
+            - ps
+            - aux
+            - |
+            - grep
+            - "[p]ython worker.py"
+          initialDelaySeconds: 45
+          periodSeconds: 30

@@ -1,0 +1,56 @@
+# /kube-manifests/inventory-service-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-service-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventory-service
+  template:
+    metadata:
+      labels:
+        app: inventory-service
+    spec:
+      containers:
+      - name: inventory-service
+        image: gzeppeli/inventory-service:1.0.0
+        env:
+        - name: DB_HOST_INVENTORY
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: MYSQL_HOST
+        - name: DB_NAME_INVENTORY
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: MYSQL_DATABASE
+        - name: DB_USER_INVENTORY
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: MYSQL_USER
+        - name: RABBITMQ_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: RABBITMQ_HOST
+        - name: DB_PASSWORD_INVENTORY
+          valueFrom:
+            secretKeyRef:
+              name: db-passwords
+              key: mysql-password
+        # Para los workers, usamos una sonda 'exec' que ejecuta un comando.
+        # Esta prueba simple verifica que el proceso de python sigue corriendo.
+        livenessProbe:
+          exec:
+            command:
+            - ps
+            - aux
+            - |
+            - grep
+            - "[p]ython worker.py"
+          initialDelaySeconds: 45
+          periodSeconds: 30

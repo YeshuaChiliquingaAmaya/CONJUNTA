@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS facturas (
+    factura_id VARCHAR(36) PRIMARY KEY,
+    cosecha_id VARCHAR(36) NOT NULL,
+    monto DECIMAL(10, 2) NOT NULL,
+    pagado BOOLEAN DEFAULT FALSE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
